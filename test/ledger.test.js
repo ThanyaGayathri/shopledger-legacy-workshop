@@ -67,12 +67,13 @@ test('persists Meera’s consecutive payments and returns exact balances after r
   db.customers[0].name = 'Meera Joshi';
   disposableStore.write(db);
   t.mock.method(store, 'read', disposableStore.read);
-  t.mock.method(store, 'write', disposableStore.write);
+  t.mock.method(store, 'transaction', disposableStore.transaction);
 
   function request(method, url, body) {
     return new Promise((resolve, reject) => {
       const response = {
         statusCode: 200,
+        set() {},
         status(code) {
           this.statusCode = code;
           return this;
@@ -81,7 +82,7 @@ test('persists Meera’s consecutive payments and returns exact balances after r
           resolve({ status: this.statusCode, data });
         }
       };
-      router.handle({ method, url, body }, response, error => {
+      router.handle({ method, url, body, headers: { 'idempotency-key': require('node:crypto').randomUUID() } }, response, error => {
         reject(error || new Error('No route matched ' + url));
       });
     });
@@ -104,10 +105,12 @@ test('persists Meera’s consecutive payments and returns exact balances after r
     }
   }
 
-  const before = disposableStore.read();
+  const { transactions: previousAttempts, ...before } = disposableStore.read();
   const rejected = await request('POST', settleUrl, { amount: '0.01' });
   assert.equal(rejected.status, 400);
-  assert.deepEqual(disposableStore.read(), before);
+  const { transactions: currentAttempts, ...after } = disposableStore.read();
+  assert.deepEqual(after, before);
+  assert.equal(Object.keys(currentAttempts).length, Object.keys(previousAttempts).length + 1);
   const refreshed = await request('GET', '/customers');
   assert.deepEqual(refreshed.data.settlements.map(receipt => receipt.amount), [731.71, 0.20, 0.10, 500, 1200]);
 });

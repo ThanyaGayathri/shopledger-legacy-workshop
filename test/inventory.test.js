@@ -22,16 +22,19 @@ function orderDesk(t) {
     ],
     customers: [{ id: 1, name: 'Account customer', creditLimit: 1000, totalBilled: 0, balance: 0 }]
   });
-  t.mock.method(store, 'read', disposableStore.read);
-  t.mock.method(store, 'write', disposableStore.write);
+  t.mock.method(store, 'transaction', disposableStore.transaction);
 
   return {
     dbFile,
-    read: disposableStore.read,
+    read() {
+      const { transactions, ...state } = disposableStore.read();
+      return state;
+    },
     post(url, body) {
       return new Promise((resolve, reject) => {
         const response = {
           statusCode: 200,
+          set() {},
           status(code) {
             this.statusCode = code;
             return this;
@@ -40,7 +43,7 @@ function orderDesk(t) {
             resolve({ status: this.statusCode, body: data });
           }
         };
-        router.handle({ method: 'POST', url, body }, response, err => {
+        router.handle({ method: 'POST', url, body, headers: { 'idempotency-key': require('node:crypto').randomUUID() } }, response, err => {
           reject(err || new Error('No route matched ' + url));
         });
       });
