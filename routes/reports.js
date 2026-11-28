@@ -25,27 +25,9 @@ router.get('/reports/gst-reconciliation', function (req, res) {
 router.post('/pricing/preview', function (req, res) {
   var db = store.read();
   var body = req.body || {};
-  var rawItems = body.items || [];
-  var resolved = [];
-
-  for (var i = 0; i < rawItems.length; i++) {
-    var p = null;
-    for (var j = 0; j < db.products.length; j++) {
-      if (db.products[j].id == rawItems[i].id) {
-        p = db.products[j];
-        break;
-      }
-    }
-    if (p && rawItems[i].qty > 0) {
-      resolved.push({
-        id: p.id,
-        name: p.name,
-        hsn: p.hsn,
-        price: p.price,
-        qty: Number(rawItems[i].qty)
-      });
-    }
-  }
+  var cart = pricing.resolveItems(db.products, body.items === undefined ? [] : body.items);
+  if (cart.error) return res.status(400).json({ error: cart.error });
+  var resolved = cart.items;
 
   var sub = pricing.subtotal(resolved);
   var code = coupons.normalizeCode(body.coupon);
