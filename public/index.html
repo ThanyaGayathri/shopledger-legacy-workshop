@@ -77,7 +77,7 @@
           <div class="panel-header">
             <div>
               <h2 class="panel-title">Product Catalog &amp; Stock</h2>
-              <p class="panel-desc">Select quantities to add items to the current bill. GST is calculated per HSN slab.</p>
+              <p class="panel-desc">Select quantities to add items to the current bill. The catalog shows the GST rate applied to each product.</p>
             </div>
             <div class="search-box">
               <input type="text" id="pos-search" placeholder="Search item, SKU, or HSN...">
@@ -155,10 +155,10 @@
                 <input id="coupon" type="text" placeholder="e.g. SAVE10, FLAT50">
               </div>
               <div class="promo-chips" id="promo-chips">
-                <span class="promo-chip" data-code="SAVE10" title="10% off above ₹500 (max ₹150)">SAVE10</span>
-                <span class="promo-chip" data-code="FLAT50" title="Flat ₹50 off above ₹300">FLAT50</span>
-                <span class="promo-chip" data-code="WELCOME" title="5% off welcome promo">WELCOME</span>
-                <span class="promo-chip" data-code="WHOLESALE15" title="15% off above ₹2000 (max ₹400)">WHOLESALE15</span>
+                <button type="button" class="promo-chip" data-code="SAVE10" title="10% off above ₹500 (max ₹150)">SAVE10</button>
+                <button type="button" class="promo-chip" data-code="FLAT50" title="Flat ₹50 off above ₹300">FLAT50</button>
+                <button type="button" class="promo-chip" data-code="WELCOME" title="5% off welcome promo">WELCOME</button>
+                <button type="button" class="promo-chip" data-code="WHOLESALE15" title="15% off above ₹2000 (max ₹400)">WHOLESALE15</button>
               </div>
               <div id="coupon-feedback" class="field-hint"></div>
             </div>
@@ -191,7 +191,7 @@
               Place Order &amp; Commit Stock
             </button>
 
-            <div id="msg"></div>
+            <div id="msg" role="status"></div>
           </div>
         </aside>
       </div>
@@ -235,7 +235,7 @@
           </div>
         </div>
 
-        <div id="orders-action-msg"></div>
+        <div id="orders-action-msg" role="status"></div>
 
         <div class="table-wrap">
           <table id="orders" class="data-table">
@@ -272,7 +272,7 @@
             </div>
           </div>
 
-          <div id="khata-msg"></div>
+          <div id="khata-msg" role="status"></div>
 
           <div class="table-wrap">
             <table id="customers-table" class="data-table">
@@ -309,7 +309,7 @@
             <div class="form-row">
               <div class="form-group">
                 <label for="settle-amount">Amount Received (₹)</label>
-                <input type="number" id="settle-amount" min="1" step="0.01" placeholder="e.g. 500">
+                <input type="number" id="settle-amount" min="0.01" step="0.01" placeholder="e.g. 500">
               </div>
               <div class="form-group">
                 <label for="settle-mode">Payment Channel</label>

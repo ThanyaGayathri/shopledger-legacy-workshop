@@ -529,7 +529,8 @@ body {
   cursor: pointer;
 }
 
-.promo-chip:hover {
+.promo-chip:hover,
+.promo-chip:focus-visible {
   background: #dbeafe;
   border-color: #2563eb;
   color: #1d4ed8;
